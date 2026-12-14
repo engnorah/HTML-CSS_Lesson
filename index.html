@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTML & CSS Lesson</title>
+<meta name="claude:search" content="An interactive classroom slide deck that teaches beginners HTML and CSS, from installing VS Code to building a two-page website with images, links, tables, forms and a date picker. Slides follow a blue college presentation template and include live code editors, class polls, ordering and matching games, a colour mixer and an exit quiz. Similar to a PowerPoint lesson with built-in coding playgrounds.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE classroom lesson in the college's own slide template: calm, clear, big type
+   IDEA the ITC PowerPoint template, made live: same blue title slide, swoosh section slides, navy titles with blue bar, red key words
+   PICTURE each slide's activity (live editor, poll, puzzle) is the picture
+   COLOUR ITC blue #0077C0, navy #001F5F titles, red #E00000 key words, purple #7030A0 second highlight, white ground
+   TYPE Calibri (Lato fallback) like the decks, JetBrains Mono for code
+   LAYOUT fixed 1280x720 stage scaled to fit, presenter bar below; phone shows the same stage scaled */
+:root{--blue:#0077c0;--navy:#001f5f;--red:#e00000;--pur:#7030a0;--ink:#111;--mute:#555;--line:#d9dee6;--ed:#1e222a;--ok:#1d8a4a;--bad:#d12a2a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#2a2d33;color:var(--ink);font:24px/1.35 Calibri,Carlito,Lato,"Segoe UI",sans-serif;overflow:hidden}
+code,pre,textarea,.mono{font-family:"JetBrains Mono",Consolas,monospace}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #ffb400;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+body{display:flex;flex-direction:column}
+#view{flex:1;min-height:0;position:relative;overflow:hidden}
+#stage{width:1280px;height:720px;position:absolute;left:50%;top:50%;transform-origin:center center}
+.slide{position:absolute;inset:0;background:#fff;overflow:hidden;display:none}
+.slide.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:.4}to{opacity:1}}
+/* content template */
+.slide .ttl{position:absolute;left:0;top:26px;height:50px;display:flex;align-items:center;padding-left:34px;font-weight:700;font-size:42px;color:var(--navy);letter-spacing:-.01em;max-width:1060px;white-space:nowrap}
+.slide .ttl::before{content:"";position:absolute;left:0;top:0;width:15px;height:52px;background:linear-gradient(180deg,#0a84d0,#002a6e)}
+.slide .logo{position:absolute;right:22px;top:22px;width:112px}
+.slide .foot{position:absolute;left:32px;right:86px;bottom:34px;border-top:1.5px solid var(--blue)}
+.slide .pno{position:absolute;right:16px;bottom:16px;width:38px;height:38px;display:grid;place-items:center;color:#fff;font:700 14px Lato,sans-serif;background:linear-gradient(180deg,#0a84d0,#002a6e)}
+.slide .body{position:absolute;left:34px;right:40px;top:104px;bottom:52px}
+.r{color:var(--red);font-weight:700}.pu{color:var(--pur);font-weight:700}.bl{color:var(--blue);font-weight:700}
+.sub{font-size:16px;color:var(--blue);font-weight:700;margin:-6px 0 10px}
+ul.dots{margin:0;padding-left:30px}ul.dots li{margin:10px 0}
+/* title slide */
+.slide.title{background:linear-gradient(135deg,#0a86d4 0%,#0068b3 45%,#003c84 100%);color:#fff}
+.slide.title .swl{position:absolute;left:548px;top:0;width:735px;height:720px;overflow:hidden;transform:scaleX(-1)}.slide.title .swl img{position:absolute;left:-164px;top:0;width:899px;height:720px}
+.slide.title .tlogo{position:absolute;left:62px;top:130px;width:170px}
+.slide.title h1{position:absolute;left:62px;top:262px;margin:0;font-size:34px;font-weight:700;width:520px;line-height:1.2}
+.slide.title .meta{position:absolute;left:66px;top:400px;font-size:21px;line-height:1.5}
+.slide.title .meta small{display:block;font-size:15px;font-weight:700;margin-top:18px}
+/* section slide */
+.slide.sec .sw{position:absolute;left:377px;top:0;width:903px;height:724px;transform:scaleX(-1)}
+.slide.sec .slogo{position:absolute;left:34px;top:30px;width:112px}
+.slide.sec h2{position:absolute;left:40px;top:360px;margin:0;font-size:40px;line-height:1.2;color:var(--pur);width:520px}
+.slide.sec h2 small{display:block;font-size:24px;color:var(--navy);margin-top:10px}
+.slide.sec .tag{position:absolute;left:40px;top:300px;font:700 18px Lato,sans-serif;color:var(--blue)}
+/* presenter bar */
+#bar{flex:none;height:52px;background:#16181d;color:#e7e9ee;display:flex;align-items:center;gap:8px;padding:0 12px;font:15px Lato,sans-serif}
+#bar button{background:#2c3038;color:#fff;border:1px solid #3d424c;border-radius:6px;min-height:36px;padding:4px 12px;font-size:15px}
+#bar .grow{flex:1;height:6px;background:#2c3038;border-radius:3px;overflow:hidden}
+#bar .grow i{display:block;height:100%;background:var(--blue);width:0;transition:width .2s}
+#count{white-space:nowrap;min-width:64px;text-align:center}
+#timer{font:600 15px "JetBrains Mono",monospace;white-space:nowrap}
+#timer.up{color:#ff6b6b}
+#notes{flex:none;max-height:30vh;overflow:auto;background:#fffbe6;color:#222;border-top:3px solid #ffb400;padding:12px 18px;font:17px/1.45 Lato,sans-serif;display:none;z-index:5}
+#notes.on{display:block}
+#notes b{color:#7a5a00}
+#help{position:fixed;right:12px;bottom:60px;background:#16181d;color:#e7e9ee;border-radius:8px;padding:12px 16px;font:14px/1.7 Lato,sans-serif;display:none;z-index:6}
+#help.on{display:block}
+#help kbd{background:#2c3038;border-radius:4px;padding:1px 6px;font-family:"JetBrains Mono",monospace}
+@media(max-width:600px){#bar .hide-s{display:none}#bar{gap:6px}}
+aside.notes{display:none}
+</style>
+
+<style>
+/* shared slide widgets */
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;height:100%}
+.card{background:#f4f7fb;border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.card h3{margin:0 0 8px;font-size:24px;color:var(--navy)}
+pre.code{background:var(--ed);color:#e6e9ef;border-radius:10px;padding:14px 18px;margin:0;font-size:19px;line-height:1.55;overflow:auto}
+.tg{color:#7cc4ff}.at{color:#ffd479}.st{color:#a5e075}.cm{color:#7d8696}.pr{color:#ff9e7a}
+table.t{border-collapse:collapse;width:100%;font-size:21px}
+table.t th{background:var(--blue);color:#fff;text-align:left;padding:8px 12px}
+table.t td{border-bottom:1px solid var(--line);padding:8px 12px;vertical-align:top}
+table.t tr:nth-child(even) td{background:#f4f7fb}
+table.t code{font-size:18px;color:var(--navy);font-weight:600}
+.act{position:absolute;right:150px;top:34px;background:var(--red);color:#fff;font:700 15px Lato,sans-serif;padding:5px 12px;border-radius:4px}
+.act.quiz{background:var(--pur)}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:6px;padding:8px 18px;font-weight:700;font-size:19px;min-height:44px}
+.btn.ghost{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+.btn.sm{font-size:16px;padding:6px 12px;min-height:36px}
+.live{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);height:100%;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.live .ed{display:flex;flex-direction:column;background:var(--ed)}
+.live .tabs{display:flex;gap:4px;padding:6px 8px;background:#15181d;align-items:center}
+.live .tabs button{background:transparent;color:#a7adb8;border:0;border-bottom:2px solid transparent;font:600 15px "JetBrains Mono",monospace;padding:4px 10px}
+.live .tabs button[aria-selected=true]{color:#fff;border-bottom-color:#e34f26}
+.live .tabs .sp{flex:1}
+.live .tabs .rs{border:1px solid #3d424c;border-radius:5px;color:#e6e9ef;font:14px Lato,sans-serif}
+.live textarea{flex:1;border:0;resize:none;background:var(--ed);color:#e6e9ef;font-size:18px;line-height:1.55;padding:12px 14px;white-space:pre;tab-size:2}
+.live .pv{display:flex;flex-direction:column;background:#fff;border-left:1px solid var(--line)}
+.live .addr{background:#eef0f3;border-bottom:1px solid var(--line);padding:6px 12px;font:14px "JetBrains Mono",monospace;color:#555;display:flex;gap:8px;align-items:center}
+.live .addr span{flex:1;background:#fff;border-radius:5px;padding:2px 8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.live iframe{flex:1;border:0;width:100%}
+.toast{background:#1e222a;color:#fff;font:15px Lato,sans-serif;padding:5px 10px;display:none}
+.toast.on{display:block}
+/* poll / mcq */
+.poll{display:grid;gap:10px;align-content:start}
+.poll .q{font-size:28px;font-weight:700;color:var(--navy);margin:0 0 6px}
+.opt{display:flex;align-items:center;gap:14px;background:#f4f7fb;border:2px solid var(--line);border-radius:10px;padding:10px 16px;font-size:23px;text-align:left;color:var(--ink);width:100%}
+.opt b{flex:none;width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:20px}
+.opt code{font-size:20px}
+.opt.right{border-color:var(--ok);background:#e6f5ec}.opt.right b{background:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:#fbe9e9}.opt.wrong b{background:var(--bad)}
+.why{font-size:20px;color:var(--mute);min-height:28px}
+.why.show{color:var(--navy)}
+</style>
+
+<div id="view"><div id="stage">
+
+<!-- 1 TITLE -->
+<section class="slide title" data-t="Title">
+  <div class="swl" aria-hidden="true"><img src="assets/swoosh-light.png" alt=""></div>
+  <img class="tlogo" src="assets/logo-white.png" alt="International Technical Colleges">
+  <h1>Unit 6 &amp; 9: Build Your First Web Page with HTML &amp; CSS</h1>
+  <div class="meta">Associate Diploma in Software Development<br>ITUSD-1-0005-1-3 &nbsp;·&nbsp; ITUSD-1-0008-1-3<small>Unit 6: Create user interfaces &nbsp;|&nbsp; Unit 9: Understand web technologies</small></div>
+  <aside class="notes"><b>Welcome (2 min).</b> Today trainees write real code and see it in a browser. Use the arrow keys or the bar below to move. Notes are hidden by default; press <b>N</b> to show or hide them, <b>T</b> to start a 5-minute timer for an activity.</aside>
+</section>
+
+<!-- 2 SECTION -->
+<section class="slide sec" data-t="Topic">
+  <img class="slogo" src="assets/logo-color.png" alt="International Technical Colleges">
+  <img class="sw" src="assets/swoosh-blue.png" alt="" aria-hidden="true">
+  <div class="tag">Topic 04</div>
+  <h2>Build a web page: HTML structure and CSS style<small>From VS Code to a working two-page website</small></h2>
+  <aside class="notes">Link back to Lesson 3: they already drew wireframes and storyboards. Today those drawings become code.</aside>
+</section>
+
+<!-- 3 OBJECTIVES -->
+<section class="slide" data-t="Objectives">
+  <div class="ttl">Learning Objectives</div>
+  <div class="body">
+    <p class="sub">By the end of this lesson you will be able to:</p>
+    <ul class="dots" style="font-size:26px">
+      <li>Set up <span class="r">VS Code</span> and open a project folder <span class="bl">(Unit 9: 3.3)</span></li>
+      <li>Write the <span class="r">basic syntax of HTML</span>: tags, elements and the page skeleton <span class="bl">(Unit 9: 1.3)</span></li>
+      <li>Style a page with <span class="r">CSS</span>: colours, backgrounds and fonts <span class="bl">(Unit 9: 2.2)</span></li>
+      <li>Use <span class="r">functional tags</span>: header, footer, p, img, a href, table, form, date picker <span class="bl">(Unit 6: 1.6, 3.2)</span></li>
+      <li><span class="r">Link two pages</span> and run quick <span class="r">accessibility checks</span> <span class="bl">(Unit 6: 5.4, 5.7)</span></li>
+    </ul>
+  </div>
+  <aside class="notes">Read these aloud, then point out: every objective feeds a GA task (2.4 prototype, 3.1 build, 3.2 accessibility).</aside>
+</section>
+
+<!-- 4 VOCAB -->
+<style>
+.vocab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.vocab button{background:#f4f7fb;border:2px solid var(--line);border-radius:10px;padding:14px 16px;text-align:left;min-height:118px;color:var(--ink);font-size:20px;display:flex;flex-direction:column;gap:6px}
+.vocab button b{font-size:26px;color:var(--navy)}
+.vocab button span{color:transparent;transition:color .2s}
+.vocab button.open{border-color:var(--blue);background:#fff}
+.vocab button.open span{color:var(--ink)}
+</style>
+<section class="slide" data-t="Vocabulary">
+  <div class="ttl">Vocabulary</div>
+  <div class="body">
+    <p class="sub">Click a word to reveal its meaning. Ask the class first: who can explain it?</p>
+    <div class="vocab" id="vocab">
+      <button><b>HTML</b><span>HyperText Markup Language: the structure of a web page</span></button>
+      <button><b>CSS</b><span>Cascading Style Sheets: how the page looks</span></button>
+      <button><b>Tag</b><span>A label in angle brackets, like &lt;p&gt;</span></button>
+      <button><b>Element</b><span>Opening tag + content + closing tag</span></button>
+      <button><b>Attribute</b><span>A setting inside a tag, like href or alt</span></button>
+      <button><b>Text editor</b><span>Software for writing code, like VS Code</span></button>
+      <button><b>Semantic</b><span>Tags that say what a part is: header, main, footer</span></button>
+      <button><b>Selector</b><span>The part of a CSS rule that picks elements</span></button>
+      <button><b>Event</b><span>Something the user does, like a click or submit</span></button>
+    </div>
+  </div>
+  <aside class="notes">Quick-fire: point at a card, a trainee guesses, then click to reveal. Don't spend more than 4 minutes.</aside>
+</section>
+
+<!-- 5 HOOK -->
+<style>
+.hook{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;height:100%;align-items:start}
+.mini{border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 8px 0 -4px #c7d6e8}
+.mini .addr{background:#eef0f3;padding:7px 12px;font:14px "JetBrains Mono",monospace;color:#555;display:flex;align-items:center;gap:10px}
+.mini .addr span{flex:1;background:#fff;border-radius:5px;padding:2px 8px}
+.stg{padding:16px;min-height:430px;font-family:"Times New Roman",serif;font-size:17px}
+.stg img{width:110px;display:block}
+.stg.on{font-family:Lato,sans-serif;background:linear-gradient(135deg,#fff4e6,#ffe1d2)}
+.stg.on header{display:flex;align-items:center;gap:12px;background:#1f232b;color:#fff;border-radius:10px;padding:8px 14px}
+.stg.on header img{width:40px}
+.stg.on header b{font-size:22px}
+.stg.on nav{margin-left:auto;display:flex;gap:14px}.stg.on nav a{color:#ffd2c2;text-decoration:none;font-weight:700}
+.stg.on h2{color:#c13b17;font-size:28px;margin:14px 0 2px}
+.stg.on .cls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+.stg.on .cls div{background:#fff;border-radius:10px;padding:8px;text-align:center;font-weight:700}
+.stg.on .cls img{width:100%;border-radius:8px;margin-bottom:4px}
+.stg.on button{background:#e34f26;color:#fff;border:0;border-radius:6px;padding:8px 16px;margin-top:12px;font-weight:700}
+.big-sw{display:flex;align-items:center;gap:14px;font-size:22px;font-weight:700;color:var(--navy);background:none;border:0;padding:0}
+.big-sw span{width:70px;height:38px;border-radius:19px;background:var(--blue);position:relative}
+.big-sw span::after{content:"";position:absolute;top:4px;left:36px;width:30px;height:30px;border-radius:50%;background:#fff;transition:left .2s}
+.big-sw[aria-pressed=false] span{background:#9aa0aa}.big-sw[aria-pressed=false] span::after{left:4px}
+</style>
+<section class="slide" data-t="Warm-up">
+  <div class="ttl">Warm-up: Skeleton and Clothes</div><span class="act">Activity</span>
+  <div class="body hook">
+    <div class="mini"><div class="addr"><span>fitzone/index.html</span></div>
+      <div class="stg on" id="hookStg">
+        <header><img data-img="logo" alt="FitZone Gym logo"><b>FitZone Gym</b><nav><a>Home</a><a>Join</a></nav></header>
+        <h2>Train your way</h2><p>Classes every day from 7 am. First week free.</p>
+        <div class="cls"><div><img data-img="yoga" alt="Yoga class">Yoga</div><div><img data-img="boxing" alt="Boxing class">Boxing</div><div><img data-img="spin" alt="Spin class">Spin</div></div>
+        <button type="button">Join now</button>
+      </div></div>
+    <div>
+      <p style="margin-top:0">Every website is made of two layers:</p>
+      <p><span class="r">HTML</span> is the <span class="r">skeleton</span>: it says what each part <b>is</b>.</p>
+      <p><span class="bl">CSS</span> is the <span class="bl">clothes</span>: it says how each part <b>looks</b>.</p>
+      <p style="margin:26px 0 14px"><b>Ask the class:</b> what will change if I take the clothes off?</p>
+      <button class="big-sw" id="hookSw" aria-pressed="true"><span></span>CSS on / off</button>
+    </div>
+  </div>
+  <aside class="notes">Take guesses first, then flip the switch. Point out: the words and pictures are all still there. Only the look changed. This is also GA check "readable without CSS".</aside>
+</section>
+
+<!-- 6 SECTION VS CODE -->
+<section class="slide sec" data-t="VS Code">
+  <img class="slogo" src="assets/logo-color.png" alt="International Technical Colleges">
+  <img class="sw" src="assets/swoosh-blue.png" alt="" aria-hidden="true">
+  <div class="tag">Part 0</div>
+  <h2>Meet VS Code<small>(Unit 9: KLO 3.3 development software)</small></h2>
+</section>
+
+<!-- 7 WHAT IS VS CODE -->
+<section class="slide" data-t="What is VS Code">
+  <div class="ttl">What is VS Code?</div>
+  <div class="body cols">
+    <div>
+      <p style="margin-top:0"><b>Visual Studio Code</b> is a <span class="r">free text editor</span> from Microsoft, made for <span class="r">writing code</span>.</p>
+      <ul class="dots">
+        <li><span class="pu">Colours your code</span> so it is easy to read</li>
+        <li><span class="pu">Suggests tags</span> as you type</li>
+        <li><span class="pu">Extensions</span> add tools, like <b>Live Server</b></li>
+        <li>Shows your page in the <span class="pu">browser</span> every time you save</li>
+      </ul>
+      <p>Other editors: Notepad++, Sublime Text. They all save plain text files.</p>
+    </div>
+    <div class="card"><h3>Why not Microsoft Word?</h3><p style="margin:0">Word adds hidden formatting (fonts, page layout). A browser can only read <span class="r">plain text</span>. A code editor saves exactly what you type.</p>
+    <p style="margin:16px 0 0"><b>GA link:</b> this is a <span class="bl">development software</span> example for Task 1.3.</p></div>
+  </div>
+  <aside class="notes">Keep it to one minute. Ask: "Which software did you list in Task 1.3?"</aside>
+</section>
+
+<!-- 8 DOWNLOAD -->
+<style>
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:s}
+.steps li{display:flex;gap:16px;align-items:center;background:#f4f7fb;border-radius:10px;padding:10px 16px;font-size:22px;opacity:.18;transition:opacity .2s}
+.steps li.shown{opacity:1}
+.steps li::before{counter-increment:s;content:counter(s);flex:none;width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700}
+.steps kbd{font:600 18px "JetBrains Mono",monospace;background:var(--ed);color:#fff;border-radius:5px;padding:1px 8px}
+</style>
+<section class="slide" data-t="Download">
+  <div class="ttl">Download and Set Up VS Code</div><span class="act">Follow along</span>
+  <div class="body">
+    <ol class="steps" id="steps">
+      <li class="shown">Go to <span class="r">code.visualstudio.com</span> and click <b>Download for Windows</b></li>
+      <li>Run the installer, accept, keep defaults. Tick <b>Add "Open with Code"</b> → <b>Install</b></li>
+      <li>Click <b>Extensions</b> (four squares), search <span class="r">Live Server</span> by Ritwick Dey → <b>Install</b></li>
+      <li>Make a desktop folder <code>my-first-site</code>. <b>File → Open Folder</b> → choose it</li>
+      <li>New File → <code>index.html</code> → save with <kbd>Ctrl + S</kbd></li>
+      <li>Right-click the file → <b>Open with Live Server</b>. Your page opens in the browser</li>
+    </ol>
+    <p style="margin:14px 0 0;font-size:19px;color:var(--mute)">Press <b>→</b> to reveal the next step. Locked lab PC? Use the <b>.zip</b> download and run <code>Code.exe</code>.</p>
+  </div>
+  <aside class="notes">Do each step live on the projector and wait for thumbs up before the next. Pair fast finishers with anyone stuck.</aside>
+</section>
+
+<!-- 9 TOUR -->
+<style>
+.tour{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:26px;height:100%}
+.vsw{position:relative;background:#181a20;border-radius:10px;overflow:hidden}
+.vsw svg{display:block;width:100%;height:auto}
+.hot{position:absolute;width:40px;height:40px;border-radius:50%;background:#e34f26;color:#fff;font-weight:900;font-size:20px;border:3px solid #fff;display:grid;place-items:center;transform:translate(-50%,-50%);animation:pulse 2s infinite}
+.hot.seen{animation:none;background:var(--blue)}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(227,79,38,.25)}}
+.tip{background:#f4f7fb;border-left:6px solid var(--blue);border-radius:6px;padding:16px 18px;min-height:170px}
+.tip h3{margin:0 0 6px;font-size:28px;color:var(--navy)}
+.keys{display:grid;gap:8px;margin-top:18px}
+.keys div{display:flex;gap:12px;align-items:center;font-size:20px}
+.keys kbd{flex:none;font:600 17px "JetBrains Mono",monospace;background:var(--ed);color:#fff;border-radius:5px;padding:3px 10px;min-width:104px;text-align:center}
+</style>
+<section class="slide" data-t="Screen tour">
+  <div class="ttl">VS Code Screen Tour</div><span class="act">Click the dots</span>
+  <div class="body tour">
+    <div class="vsw" id="vsw">
+      <svg viewBox="0 0 640 400" role="img" aria-label="VS Code window">
+        <rect width="640" height="26" fill="#2b2e36"/><circle cx="16" cy="13" r="5" fill="#ff5f57"/><circle cx="32" cy="13" r="5" fill="#febc2e"/><circle cx="48" cy="13" r="5" fill="#28c840"/>
+        <rect y="26" width="46" height="352" fill="#22252c"/>
+        <rect x="13" y="42" width="20" height="24" rx="3" fill="#8a90a0"/><circle cx="23" cy="96" r="9" fill="none" stroke="#8a90a0" stroke-width="3"/>
+        <rect x="12" y="128" width="9" height="9" fill="#5aa9e6"/><rect x="25" y="128" width="9" height="9" fill="#5aa9e6"/><rect x="12" y="141" width="9" height="9" fill="#5aa9e6"/><rect x="25" y="141" width="9" height="9" fill="#5aa9e6"/>
+        <rect x="46" y="26" width="150" height="352" fill="#1d2027"/>
+        <text x="60" y="50" fill="#a7adb8" font-size="12" font-family="Lato,sans-serif">EXPLORER</text>
+        <text x="60" y="76" fill="#e6e9ef" font-size="13" font-family="Lato,sans-serif">v my-first-site</text>
+        <rect x="54" y="86" width="136" height="22" rx="4" fill="#2f3542"/><text x="76" y="102" fill="#ffb199" font-size="13" font-family="JetBrains Mono,monospace">index.html</text>
+        <text x="76" y="128" fill="#7cc4ff" font-size="13" font-family="JetBrains Mono,monospace">style.css</text>
+        <rect x="196" y="26" width="444" height="30" fill="#22252c"/><rect x="196" y="26" width="130" height="30" fill="#181a20"/><text x="210" y="46" fill="#e6e9ef" font-size="13" font-family="JetBrains Mono,monospace">index.html</text><circle cx="312" cy="41" r="4" fill="#e6e9ef"/>
+        <g font-family="JetBrains Mono,monospace" font-size="14">
+          <text x="210" y="90" fill="#6b7280">1</text><text x="238" y="90" fill="#7cc4ff">&lt;!DOCTYPE html&gt;</text>
+          <text x="210" y="116" fill="#6b7280">2</text><text x="238" y="116" fill="#7cc4ff">&lt;html <tspan fill="#ffd479">lang</tspan><tspan fill="#e6e9ef">=</tspan><tspan fill="#a5e075">"en"</tspan>&gt;</text>
+          <text x="210" y="142" fill="#6b7280">3</text><text x="254" y="142" fill="#7cc4ff">&lt;body&gt;</text>
+          <text x="210" y="168" fill="#6b7280">4</text><text x="270" y="168" fill="#7cc4ff">&lt;h1&gt;<tspan fill="#e6e9ef">Hi, I'm Sara</tspan>&lt;/h1&gt;</text>
+          <text x="210" y="194" fill="#6b7280">5</text><text x="270" y="194" fill="#7cc4ff">&lt;p&gt;<tspan fill="#e6e9ef">I love coding.</tspan>&lt;/p&gt;</text>
+          <text x="210" y="220" fill="#6b7280">6</text><text x="254" y="220" fill="#7cc4ff">&lt;/body&gt;</text>
+          <text x="210" y="246" fill="#6b7280">7</text><text x="238" y="246" fill="#7cc4ff">&lt;/html&gt;</text>
+        </g>
+        <rect y="378" width="640" height="22" fill="#0077c0"/><text x="566" y="393" fill="#fff" font-size="12" font-family="Lato,sans-serif">Go Live</text>
+      </svg>
+    </div>
+    <div>
+      <div class="tip" id="tip" aria-live="polite"><h3>Click a numbered dot</h3><p style="margin:0">Each dot is one part of the VS Code window.</p></div>
+      <div class="keys">
+        <div><kbd>! + Tab</kbd>Writes the HTML skeleton</div>
+        <div><kbd>Ctrl + S</kbd>Save, and the browser refreshes</div>
+        <div><kbd>Ctrl + /</kbd>Comment a line on or off</div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Point, don't lecture. The white dot on a tab (spot 3) is the number-one reason "my page didn't change".</aside>
+</section>
+
+<!-- 10 SECTION HTML -->
+<section class="slide sec" data-t="HTML">
+  <img class="slogo" src="assets/logo-color.png" alt="International Technical Colleges">
+  <img class="sw" src="assets/swoosh-blue.png" alt="" aria-hidden="true">
+  <div class="tag">Part 1</div>
+  <h2>HTML: the skeleton<small>(Unit 9: KLO 1.3 basic syntax of HTML)</small></h2>
+</section>
+
+<!-- 11 TAG ANATOMY -->
+<style>
+.anat{display:flex;justify-content:center;gap:0;margin:20px 0 8px;font:600 54px "JetBrains Mono",monospace}
+.anat button{background:none;border:0;border-bottom:6px solid transparent;font:inherit;padding:4px 6px;color:var(--ink)}
+.anat .o{color:var(--red)}.anat .c{color:var(--pur)}.anat .x{color:var(--ink)}
+.anat button.hl{background:#fff3c4;border-bottom-color:currentColor}
+.parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.parts .card{text-align:center}
+.parts .card.hl{outline:3px solid var(--blue);background:#fff}
+</style>
+<section class="slide" data-t="Tag anatomy">
+  <div class="ttl">What is a Tag?</div>
+  <div class="body">
+    <p style="margin:0">A <span class="r">tag</span> is a label in <span class="r">angle brackets</span>. Most tags come in <span class="r">pairs</span>. Opening tag + content + closing tag = an <span class="pu">element</span>.</p>
+    <div class="anat" id="anat"><button class="o" data-p="0">&lt;p&gt;</button><button class="x" data-p="1">I love football.</button><button class="c" data-p="2">&lt;/p&gt;</button></div>
+    <div class="parts" id="parts">
+      <div class="card"><h3 style="color:var(--red)">Opening tag</h3>Starts the element. Name inside &lt; &gt;</div>
+      <div class="card"><h3>Content</h3>What the visitor sees on the page</div>
+      <div class="card"><h3 style="color:var(--pur)">Closing tag</h3>Same name with a <span class="r">/ slash</span></div>
+    </div>
+    <p style="font-size:20px;color:var(--mute);margin-top:18px">Some tags are <b>empty</b> and have no closing tag, for example <code>&lt;img&gt;</code> and <code>&lt;br&gt;</code>.</p>
+  </div>
+  <aside class="notes">Click (or hover) each part of the big code. Then ask: "What would happen if I forgot the slash?" Answer: the browser thinks a new paragraph has started.</aside>
+</section>
+
+<!-- 12 ORDER PUZZLE -->
+<style>
+.slots{display:flex;flex-wrap:wrap;gap:10px;min-height:76px;background:#f4f7fb;border:2px dashed #9fb6cf;border-radius:10px;padding:12px;margin:10px 0 18px}
+.pile{display:flex;flex-wrap:wrap;gap:12px}
+.chip{font:600 24px "JetBrains Mono",monospace;background:#fff;border:2px solid var(--navy);color:var(--navy);border-radius:8px;padding:8px 14px}
+.chip.txt{border-color:#888;color:#333;font-family:Lato,sans-serif}
+.chip.used{visibility:hidden}
+.slots .chip{background:var(--navy);color:#fff}
+.slots .chip.txt{background:#555}
+.res{font-size:24px;font-weight:700;min-height:36px;margin-top:14px}
+.res.ok{color:var(--ok)}.res.no{color:var(--bad)}
+</style>
+<section class="slide" data-t="Order puzzle">
+  <div class="ttl">Activity: Build the Elements</div><span class="act">Activity</span>
+  <div class="body">
+    <p style="margin:0">Click the cards in the right order to make <b>a heading</b> and then <b>a paragraph</b>. Trainees call out the next card.</p>
+    <div class="slots" id="slots" aria-live="polite"></div>
+    <div class="pile" id="pile"></div>
+    <div class="res" id="pzRes"></div>
+    <div style="display:flex;gap:12px;margin-top:6px"><button class="btn" id="pzCheck">Check</button><button class="btn ghost" id="pzReset">Shuffle again</button></div>
+  </div>
+  <aside class="notes">Unplugged version: give pairs paper cards with the same six pieces. Correct answer: &lt;h1&gt; My Hobby &lt;/h1&gt; &lt;p&gt; I love football. &lt;/p&gt;</aside>
+</section>
+
+<!-- 13 SKELETON -->
+<style>
+.skel{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px;height:100%}
+.lines{background:var(--ed);border-radius:10px;padding:12px 0;font:19px/1.4 "JetBrains Mono",monospace}
+.lines button{display:block;width:100%;text-align:left;background:none;border:0;color:#e6e9ef;font:inherit;padding:5px 18px;white-space:pre}
+.lines button.hl{background:#2f3a4d;box-shadow:inset 5px 0 0 #e34f26}
+.expl{background:#f4f7fb;border-left:6px solid var(--red);border-radius:6px;padding:18px 20px;font-size:24px;min-height:220px}
+.expl h3{margin:0 0 8px;color:var(--navy);font-size:30px}
+</style>
+<section class="slide" data-t="Skeleton">
+  <div class="ttl">The Page Skeleton</div>
+  <div class="body skel">
+    <div class="lines" id="lines"></div>
+    <div>
+      <div class="expl" id="expl" aria-live="polite"><h3>Click a line</h3>Walk the skeleton top to bottom. Every web page starts like this.</div>
+      <p style="font-size:21px"><b>Shortcut:</b> in VS Code type <code>!</code> and press <b>Tab</b> to write all of it.</p>
+      <p style="font-size:21px"><span class="r">&lt;head&gt;</span> = information <b>about</b> the page. <span class="r">&lt;body&gt;</span> = everything the visitor <b>sees</b>.</p>
+    </div>
+  </div>
+  <aside class="notes">Press → to step through lines, or click any line. Stress: one &lt;h1&gt; per page.</aside>
+</section>
+
+<!-- 14 FIRST TAGS -->
+<section class="slide" data-t="First tags">
+  <div class="ttl">Your First Tags</div>
+  <div class="body">
+    <table class="t">
+      <tr><th style="width:24%">Tag</th><th>Job</th><th style="width:30%">Say it as</th></tr>
+      <tr><td><code>&lt;h1&gt;</code> … <code>&lt;h6&gt;</code></td><td>Headings, <span class="r">biggest to smallest</span>. Only <b>one h1</b> per page</td><td>"Newspaper headline"</td></tr>
+      <tr><td><code>&lt;p&gt;</code></td><td>A <span class="r">paragraph</span> of text</td><td>"One block of writing"</td></tr>
+      <tr><td><code>&lt;ul&gt;</code> + <code>&lt;li&gt;</code></td><td>A bullet <span class="r">list</span> and each <span class="r">list item</span></td><td>"A shopping list"</td></tr>
+      <tr><td><code>&lt;strong&gt;</code></td><td><span class="r">Important</span> (bold) words</td><td>"Say it louder"</td></tr>
+      <tr><td><code>&lt;!-- --&gt;</code></td><td>A <span class="r">comment</span>: the browser ignores it</td><td>"Sticky note for humans"</td></tr>
+    </table>
+  </div>
+  <aside class="notes">Next slide is a live editor: type these with the class.</aside>
+</section>
+
+<!-- LISTS -->
+<style>
+.lsw{display:flex;gap:10px;margin:6px 0 14px}
+.lsw button{border:2px solid var(--blue);background:#fff;color:var(--blue);border-radius:8px;padding:6px 16px;font-weight:700;font-size:20px;min-height:44px}
+.lsw button[aria-pressed=true]{background:var(--blue);color:#fff}
+.ldemo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.lout{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px;font-family:"Times New Roman",serif;font-size:24px;min-height:170px}
+.lout ul,.lout ol{margin:0;padding-left:34px}
+</style>
+<section class="slide" data-t="Lists">
+  <div class="ttl">Lists: ul, ol and li</div>
+  <div class="body">
+    <table class="t" style="font-size:20px;margin-bottom:12px">
+      <tr><th style="width:22%">Tag</th><th>Job</th><th style="width:30%">Use it for</th></tr>
+      <tr><td><code>&lt;ul&gt;</code></td><td><span class="r">Unordered</span> list: shows <b>bullets</b> •</td><td>Hobbies, features, menu links</td></tr>
+      <tr><td><code>&lt;ol&gt;</code></td><td><span class="r">Ordered</span> list: shows <b>numbers</b> 1, 2, 3</td><td>Steps, top 3, instructions</td></tr>
+      <tr><td><code>&lt;li&gt;</code></td><td>One <span class="r">list item</span>. Always <b>inside</b> a ul or ol</td><td>Each line of the list</td></tr>
+    </table>
+    <div class="lsw" role="group" aria-label="List type"><button id="lsUl" aria-pressed="true">&lt;ul&gt; bullets</button><button id="lsOl" aria-pressed="false">&lt;ol&gt; numbers</button><span style="font-size:19px;align-self:center;color:var(--mute)">Ask: which one fits "steps to install VS Code"?</span></div>
+    <div class="ldemo">
+      <pre class="code" id="lsCode"></pre>
+      <div class="lout" id="lsOut"></div>
+    </div>
+  </div>
+  <aside class="notes">Click the two buttons: same &lt;li&gt; items, only the outer tag changes. Answer to the question: &lt;ol&gt;, because steps have an order. Common error: writing &lt;li&gt; without a ul/ol around it.</aside>
+</section>
+
+<section class="slide" data-t="Live: lists">
+  <div class="ttl">We Do: Make Two Lists</div><span class="act">Live code</span>
+  <div class="body" style="display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px">
+    <div style="font-size:20px">
+      <p style="margin-top:0">1. Add <b>2 more</b> favourite foods to the <code>&lt;ul&gt;</code>.</p>
+      <p>2. Finish the <code>&lt;ol&gt;</code>: the <span class="r">3 steps</span> to open a page with Live Server.</p>
+      <p>3. Change <code>ul</code> to <code>ol</code> (both tags!) and watch.</p>
+      <p class="bl" style="font-size:18px">GA: your nav links and footer links can sit in a list.</p>
+    </div>
+    <div class="live" data-live="list"></div>
+  </div>
+  <aside class="notes">Remind them: change the opening AND closing tag. Level up: style the list in CSS with list-style-type: square;</aside>
+</section>
+
+<!-- 15 LIVE 1 -->
+<section class="slide" data-t="Live: All About Me">
+  <div class="ttl">We Do: All About Me</div><span class="act">Live code</span>
+  <div class="body"><div class="live" data-live="me"></div></div>
+  <aside class="notes">Type along with the class. Ask a trainee for: a second paragraph, then 3 favourite things in the list. Change a word to show the instant update. Then trainees repeat it in VS Code (Mission 1 on the Web Page Missions page).</aside>
+</section>
+
+<!-- 16 SPOT THE BUG -->
+<section class="slide" data-t="Spot the bug">
+  <div class="ttl">Quick Check: Spot the Bug</div><span class="act quiz">Class poll</span>
+  <div class="body cols">
+    <div>
+      <pre class="code" style="font-size:24px"><span class="tg">&lt;h1&gt;</span>My Hobbies<span class="tg">&lt;h1&gt;</span>
+<span class="tg">&lt;p&gt;</span>I like coding</pre>
+      <p>Show fingers: <b>1, 2, 3 or 4</b>.<br>Then click <b>Reveal</b>.</p>
+    </div>
+    <div class="poll" data-poll="bug"></div>
+  </div>
+  <aside class="notes">Answer C. Both closing tags are wrong: the h1 closing tag needs a slash and the &lt;p&gt; is never closed.</aside>
+</section>
+
+<!-- 17 SECTION CSS -->
+<section class="slide sec" data-t="CSS">
+  <img class="slogo" src="assets/logo-color.png" alt="International Technical Colleges">
+  <img class="sw" src="assets/swoosh-blue.png" alt="" aria-hidden="true">
+  <div class="tag">Part 2</div>
+  <h2>CSS: the clothes<small>Dress your page in your favourite colours</small></h2>
+</section>
+
+<!-- 18 CSS RULE -->
+<style>
+.rule{font:600 40px/1.5 "JetBrains Mono",monospace;background:var(--ed);color:#e6e9ef;border-radius:12px;padding:20px 30px;position:relative}
+.rule .s{color:#ffd479}.rule .p{color:#7cc4ff}.rule .v{color:#a5e075}.rule .pn{color:#ff6b6b}
+.lbls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.lbls div{border-top:6px solid;padding-top:8px;font-size:21px}
+</style>
+<section class="slide" data-t="CSS rule">
+  <div class="ttl">One CSS Rule</div>
+  <div class="body">
+    <div class="rule"><span class="s">h1</span> <span class="pn">{</span><br>&nbsp;&nbsp;<span class="p">color</span><span class="pn">:</span> <span class="v">white</span><span class="pn">;</span><br>&nbsp;&nbsp;<span class="p">background-color</span><span class="pn">:</span> <span class="v">#6a0dad</span><span class="pn">;</span><br><span class="pn">}</span></div>
+    <div class="lbls">
+      <div style="border-color:#e0b000"><b>Selector</b>: which element to style (every h1)</div>
+      <div style="border-color:#2a8fd8"><b>Property</b>: what to change (colour, size, font)</div>
+      <div style="border-color:#5aa830"><b>Value</b>: the new setting</div>
+    </div>
+    <p style="margin-top:18px">Most CSS errors are a missing <span class="r">{ }</span> <span class="r">:</span> or <span class="r">;</span> shown in red above.</p>
+  </div>
+  <aside class="notes">Point to each red symbol. Ask a trainee to read the rule as a sentence: "Make every h1 white text on purple."</aside>
+</section>
+
+<!-- 19 LINK CSS -->
+<section class="slide" data-t="Link CSS">
+  <div class="ttl">Connect the Clothes to the Skeleton</div>
+  <div class="body cols">
+    <div>
+      <p style="margin-top:0">1. Create <span class="r">style.css</span> in the <b>same folder</b> as index.html.</p>
+      <p>2. Add <span class="r">one line</span> inside <code>&lt;head&gt;</code>:</p>
+      <pre class="code"><span class="tg">&lt;link</span> <span class="at">rel</span>=<span class="st">"stylesheet"</span> <span class="at">href</span>=<span class="st">"style.css"</span><span class="tg">&gt;</span></pre>
+      <p>3. Save both files with <b>Ctrl + S</b>.</p>
+    </div>
+    <div class="card">
+      <h3>Why a separate file?</h3>
+      <ul class="dots" style="padding-left:24px">
+        <li><span class="pu">One</span> CSS file can dress <span class="pu">every page</span></li>
+        <li>Your GA pages must <span class="pu">look the same</span> (Task 2.5: consistent design)</li>
+        <li>GA test "readable without CSS": comment out <span class="pu">this one line</span></li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">If nothing changes after linking: check the spelling in href and that both files are in the same folder.</aside>
+</section>
+
+<!-- 20 COLOUR MIXER -->
+<style>
+.mix{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;height:100%}
+.ctrls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px;align-content:start}
+.ctrls label{display:flex;flex-direction:column;gap:4px;font-size:18px;font-weight:700;color:var(--navy)}
+.ctrls input[type=color]{width:100%;height:46px;border:1px solid var(--line);border-radius:8px;padding:2px;background:#fff}
+.ctrls select,.ctrls input[type=range]{height:46px;font:18px Lato,sans-serif;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:#fff}
+.ctrls input[type=range]{padding:0}
+.ctrls .full{grid-column:1/-1}
+#mixCss{font-size:16px;padding:10px 14px;max-height:200px}
+.cr{display:flex;align-items:center;gap:12px;font-size:20px;grid-column:1/-1}
+.cr b{font-size:30px}
+.mprev{border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.mprev .page{flex:1;padding:18px 22px}
+.mprev h1{margin:0 0 8px}
+.mprev ul{margin:6px 0 0}
+</style>
+<section class="slide" data-t="Colour mixer">
+  <div class="ttl">We Do: Pick Your Favourite Colours</div><span class="act">Live CSS</span>
+  <div class="body mix">
+    <div class="ctrls">
+      <label for="mBg">background-color<input type="color" id="mBg" value="#fff4e6"></label>
+      <label for="mInk">color (text)<input type="color" id="mInk" value="#2b2118"></label>
+      <label for="mAcc">h1 color<input type="color" id="mAcc" value="#d9480f"></label>
+      <label for="mFont">font-family<select id="mFont"><option>Arial, sans-serif</option><option>Georgia, serif</option><option>Verdana, sans-serif</option><option>"Courier New", monospace</option><option>"Trebuchet MS", sans-serif</option></select></label>
+      <label for="mAlign">text-align<select id="mAlign"><option>left</option><option selected>center</option><option>right</option></select></label>
+      <label for="mRad">border-radius (list)<input type="range" id="mRad" min="0" max="30" value="12"></label>
+      <div class="cr" aria-live="polite"><span>Text on background:</span><b id="mRatio"></b><span id="mVerdict"></span></div>
+      <pre class="code full" id="mixCss"></pre>
+    </div>
+    <div class="mprev"><div class="page" id="mPage">
+      <h1>Hi, I'm Sara</h1>
+      <p>I am a software development trainee.</p>
+      <p>In my free time I play <strong>football</strong>.</p>
+      <ul id="mList"><li>Football</li><li>Coding</li><li>Kabsa</li></ul>
+    </div></div>
+  </div>
+  <aside class="notes">Let trainees shout out colours. Try a light grey text on white to show a failing contrast ratio: WCAG asks for at least 4.5 : 1. This links to GA Task 3.2 "works without colour" and Lighthouse.</aside>
+</section>
+
+<!-- 21 CSS QUIZ -->
+<section class="slide" data-t="CSS quiz">
+  <div class="ttl">Quick Check: Which Property?</div><span class="act quiz">Class poll</span>
+  <div class="body cols">
+    <div><p style="margin-top:0;font-size:28px">I want the <span class="r">page behind my text</span> to be light blue.</p><p>Which line do I write in the <code>body { }</code> rule?</p></div>
+    <div class="poll" data-poll="prop"></div>
+  </div>
+  <aside class="notes">Answer B. "color" changes the text, not the background.</aside>
+</section>
+
+<!-- 22 SECTION FUNCTIONAL -->
+<section class="slide sec" data-t="Functional tags">
+  <img class="slogo" src="assets/logo-color.png" alt="International Technical Colleges">
+  <img class="sw" src="assets/swoosh-blue.png" alt="" aria-hidden="true">
+  <div class="tag">Part 3</div>
+  <h2>Functional tags: build FitZone Gym<small>(Unit 6: 1.6, 3.2 · Unit 9: 2.2 construction features)</small></h2>
+</section>
+
+<!-- 23 ZONES -->
+<style>
+.zones{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;height:100%}
+.wf{display:grid;grid-template-rows:auto 1fr auto;gap:10px;height:100%}
+.wf button{border:3px dashed #8aa;border-radius:10px;background:#fff;font:700 26px Lato,sans-serif;color:#567;padding:14px}
+.wf .m{min-height:240px}
+.wf button.hl{border-style:solid;border-color:var(--blue);background:#e8f3fb;color:var(--navy)}
+#zCode{font-size:19px}
+#zCode .z{display:block;border-radius:4px;transition:background .2s}
+#zCode .z.hl{background:#2f4a6d}
+</style>
+<section class="slide" data-t="Page zones">
+  <div class="ttl">Page Zones: header, main, footer</div>
+  <div class="body zones">
+    <div class="wf" id="wf">
+      <button data-z="h">HEADER<br><small style="font-weight:400">logo + navigation menu</small></button>
+      <button data-z="m" class="m">MAIN<br><small style="font-weight:400">the page's own content</small></button>
+      <button data-z="f">FOOTER<br><small style="font-weight:400">contact, social links</small></button>
+    </div>
+    <div>
+      <pre class="code" id="zCode"><span class="tg">&lt;body&gt;</span>
+<span class="z" data-z="h">  <span class="tg">&lt;header&gt;</span>
+    <span class="tg">&lt;img&gt;</span> <span class="tg">&lt;nav&gt;</span>…<span class="tg">&lt;/nav&gt;</span>
+  <span class="tg">&lt;/header&gt;</span></span><span class="z" data-z="m">  <span class="tg">&lt;main&gt;</span>
+    <span class="tg">&lt;h1&gt;</span> <span class="tg">&lt;p&gt;</span> <span class="tg">&lt;table&gt;</span>…
+  <span class="tg">&lt;/main&gt;</span></span><span class="z" data-z="f">  <span class="tg">&lt;footer&gt;</span>
+    <span class="tg">&lt;p&gt;</span>Call us…<span class="tg">&lt;/p&gt;</span>
+  <span class="tg">&lt;/footer&gt;</span></span><span class="tg">&lt;/body&gt;</span></pre>
+      <p style="font-size:21px">These are <span class="r">semantic</span> tags: they tell browsers and <span class="r">screen readers</span> what each part <b>is</b>. <code>&lt;body&gt;</code> holds them all.</p>
+    </div>
+  </div>
+  <aside class="notes">This is the wireframe from Lesson 3, now in code. Click each zone to light up its code.</aside>
+</section>
+
+<!-- 24 LINKS IMAGES -->
+<section class="slide" data-t="Links and images">
+  <div class="ttl">Links and Images</div>
+  <div class="body cols">
+    <div>
+      <pre class="code"><span class="tg">&lt;a</span> <span class="at">href</span>=<span class="st">"join.html"</span><span class="tg">&gt;</span>Join now<span class="tg">&lt;/a&gt;</span></pre>
+      <ul class="dots" style="font-size:21px;padding-left:24px">
+        <li><code>&lt;a&gt;</code> = <span class="r">anchor</span>, a clickable link</li>
+        <li><code>href</code> = <span class="r">where</span> it goes. An <span class="pu">attribute</span>, not a tag</li>
+        <li><code>target="_blank"</code> opens a new tab</li>
+      </ul>
+      <pre class="code"><span class="tg">&lt;img</span> <span class="at">src</span>=<span class="st">"images/logo.png"</span>
+     <span class="at">alt</span>=<span class="st">"FitZone Gym logo"</span><span class="tg">&gt;</span></pre>
+      <ul class="dots" style="font-size:21px;padding-left:24px">
+        <li><code>src</code> = the image file · <span class="r">no closing tag</span></li>
+        <li><code>alt</code> = words a <span class="r">screen reader</span> says. <b>Required in your GA</b></li>
+      </ul>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <h3>Demo: break the image</h3>
+      <div style="flex:1;display:grid;place-items:center;background:#fff;border:1px solid var(--line);border-radius:8px;min-height:220px;font-family:'Times New Roman',serif;font-size:20px" id="brk"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="brkBtn">Rename file to logo2.png</button></div>
+      <p style="margin:0;font-size:19px" id="brkMsg">The file name in <code>src</code> matches, so the logo shows.</p>
+    </div>
+  </div>
+  <aside class="notes">Click the demo button: the broken image shows its alt text instead. Ask: who benefits from alt? (blind users, slow internet, search engines).</aside>
+</section>
+
+<!-- TABLE TAG -->
+<style>
+.tbx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
+.tview{border-collapse:collapse;font-size:22px;width:100%}
+.tview th,.tview td{border:2px solid #333;padding:10px 12px;text-align:left;transition:background .15s}
+.tview th{background:#e8f3fb}
+.tview .hl{background:#fff3c4!important;outline:3px solid var(--red);outline-offset:-3px}
+#tCode{font-size:17px;line-height:1.5}
+#tCode .k{border-radius:4px}
+#tCode .k.hl{background:#4a3d12;color:#fff}
+.tparts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.tparts button{border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:8px;padding:6px 14px;font:600 19px "JetBrains Mono",monospace;min-height:44px}
+.tparts button[aria-pressed=true]{background:var(--navy);color:#fff}
+#tExp{font-size:20px;margin:12px 0 0;min-height:56px}
+</style>
+<section class="slide" data-t="Table tag">
+  <div class="ttl">The Table Tag</div>
+  <div class="body tbx">
+    <div>
+      <p style="margin:0 0 10px">A table shows data in <span class="r">rows</span> and <span class="r">columns</span>. You build it <b>one row at a time</b>.</p>
+      <table class="tview" id="tView">
+        <tr><th>Class</th><th>Time</th><th>Price</th></tr>
+        <tr><td>Yoga</td><td>7:00 am</td><td>30 SAR</td></tr>
+        <tr><td>Boxing</td><td>6:00 pm</td><td>45 SAR</td></tr>
+      </table>
+      <div class="tparts" id="tParts">
+        <button data-p="table">&lt;table&gt;</button><button data-p="tr">&lt;tr&gt;</button><button data-p="th">&lt;th&gt;</button><button data-p="td">&lt;td&gt;</button>
+      </div>
+      <p id="tExp" aria-live="polite">Click a tag to see which part of the table it makes.</p>
+    </div>
+    <pre class="code" id="tCode"></pre>
+  </div>
+  <aside class="notes">Click each tag button: the table part and its code light up. Key idea: tr = row, then cells go inside the row. Ask: how many &lt;tr&gt; do we need for 3 classes plus a heading row? (4). A table has no lines until CSS adds a border.</aside>
+</section>
+
+<!-- 25 TABLE LIVE -->
+<section class="slide" data-t="Live: table">
+  <div class="ttl">Tables: a Class Timetable</div><span class="act">Live code</span>
+  <div class="body" style="display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px">
+    <div style="font-size:20px">
+      <p style="margin-top:0"><code>&lt;table&gt;</code> whole table</p>
+      <p><code>&lt;tr&gt;</code> table <span class="r">row</span></p>
+      <p><code>&lt;th&gt;</code> <span class="r">heading</span> cell</p>
+      <p><code>&lt;td&gt;</code> <span class="r">data</span> cell</p>
+      <p style="color:var(--mute)">Ask the class to add a row for <b>Spin, 8:00 pm</b>.</p>
+      <p class="bl">GA: your menu table uses the same tags.</p>
+    </div>
+    <div class="live" data-live="table"></div>
+  </div>
+  <aside class="notes">Add the Spin row live (copy the Boxing row). Then delete the CSS border rule to show that a table has no lines without CSS.</aside>
+</section>
+
+<!-- 26 FORM LIVE -->
+<section class="slide" data-t="Live: form">
+  <div class="ttl">Forms and the Date Picker</div><span class="act">Live code</span>
+  <div class="body" style="display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px">
+    <table class="t" style="font-size:17px;align-self:start">
+      <tr><td><code>&lt;form&gt;</code></td><td>holds the inputs</td></tr>
+      <tr><td><code>&lt;label for&gt;</code></td><td>box name; <b>for</b> = input <b>id</b></td></tr>
+      <tr><td><code>type="email"</code></td><td>checks for @</td></tr>
+      <tr><td><code>type="password"</code></td><td>hides letters</td></tr>
+      <tr><td><code>type="date"</code></td><td><span class="r">date picker</span></td></tr>
+      <tr><td><code>required</code></td><td>can't be empty</td></tr>
+      <tr><td><code>&lt;button&gt;</code></td><td>click = <span class="r">event</span></td></tr>
+    </table>
+    <div class="live" data-live="form"></div>
+  </div>
+  <aside class="notes">Live moments: 1) click Join with empty boxes, the browser blocks it. 2) open the calendar. 3) click the word "Email" to show the label jumps to the box. A click on Join is a UI event: GA Task 2.4 asks them to list these.</aside>
+</section>
+
+<!-- 27 MATCH -->
+<style>
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:30px}
+.match .colm{display:grid;gap:10px}
+.match button{text-align:left;border:2px solid var(--line);background:#f4f7fb;border-radius:8px;padding:10px 14px;font-size:21px;color:var(--ink);min-height:52px}
+.match .tagb{font-family:"JetBrains Mono",monospace;font-weight:600;color:var(--navy)}
+.match button.sel{border-color:var(--blue);background:#e8f3fb}
+.match button.done{border-color:var(--ok);background:#e6f5ec;color:var(--ok)}
+.match button.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+<section class="slide" data-t="Match">
+  <div class="ttl">Activity: Match the Tag to its Job</div><span class="act">Activity</span>
+  <div class="body">
+    <p style="margin:0 0 12px">Click a tag, then click its job. Teams take turns. <b id="mScore">0 of 6</b></p>
+    <div class="match"><div class="colm" id="mTags"></div><div class="colm" id="mJobs"></div></div>
+  </div>
+  <aside class="notes">Split the class into two teams. Each correct match = 1 point. Wrong answers shake.</aside>
+</section>
+
+<!-- 28 TWO PAGES -->
+<section class="slide" data-t="Link pages">
+  <div class="ttl">Linking Two Pages</div><span class="act">Live code</span>
+  <div class="body" style="display:grid;grid-template-columns:330px minmax(0,1fr);gap:18px">
+    <div style="font-size:21px">
+      <p style="margin-top:0">Put the same <code>&lt;nav&gt;</code> on <b>both</b> pages.</p>
+      <p>Click <b>Join</b> in the preview. <span class="r">It's broken!</span> Why?</p>
+      <p class="card" style="font-size:19px"><b>Rule:</b> the name in <code>href</code> must match the file name <span class="r">exactly</span>, capital letters included, and both files sit in the <span class="r">same folder</span>.</p>
+      <p class="bl" style="font-size:19px">This is the exact requirement in GA Task 3.1.</p>
+    </div>
+    <div class="live" data-live="link"></div>
+  </div>
+  <aside class="notes">Let them find "Join.html" vs "join.html". Fix it live and click again: the join page opens. Then click "Back to home".</aside>
+</section>
+
+<!-- 29 TEST DRILL -->
+<style>
+.drill{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.drill label{display:flex;gap:14px;align-items:flex-start;background:#f4f7fb;border:2px solid var(--line);border-radius:10px;padding:14px 16px;cursor:pointer}
+.drill input{width:28px;height:28px;flex:none;accent-color:var(--ok);margin-top:2px}
+.drill .h{display:block;font-size:24px;color:var(--navy);font-weight:700}
+.drill span{font-size:19px}
+.drill label:has(input:checked){border-color:var(--ok);background:#e6f5ec}
+</style>
+<section class="slide" data-t="Test drill">
+  <div class="ttl">The Four-Minute Test Drill</div><span class="act">Activity</span>
+  <div class="body">
+    <p class="sub" style="font-size:19px">Same checks as GA Task 3.2 and the Testing Checklist. Tick each one as the class does it.</p>
+    <div class="drill">
+      <label><input type="checkbox"><div><span class="h">1. Every image has alt</span><span>VS Code: <b>Ctrl + F</b>, search <code>&lt;img</code>, read each one</span></div></label>
+      <label><input type="checkbox"><div><span class="h">2. Links work</span><span>Click every link on both pages</span></div></label>
+      <label><input type="checkbox"><div><span class="h">3. Readable without CSS</span><span><b>Ctrl + /</b> on the &lt;link&gt; line, save, look, undo</span></div></label>
+      <label><input type="checkbox"><div><span class="h">4. Automatic test</span><span><b>F12 → Lighthouse →</b> Accessibility → Analyze page load</span></div></label>
+    </div>
+    <p style="font-size:21px;margin-top:18px">Fix one problem and write it up: <span class="r">Problem</span> → <span class="r">What I changed</span> → <span class="r">Before</span> → <span class="r">After</span></p>
+  </div>
+  <aside class="notes">Run the drill on the FitZone pages. Trainees then do Mission 6 (Bug hunt) on the Web Page Missions page.</aside>
+</section>
+
+<!-- 30 EXIT QUIZ -->
+<style>
+.qnav{display:flex;gap:8px;margin-bottom:12px;align-items:center}
+.qnav button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:#fff;font-weight:700;font-size:18px;color:var(--navy)}
+.qnav button.cur{border-color:var(--blue);background:var(--blue);color:#fff}
+.qnav button.ok{border-color:var(--ok)}
+.qnav .tally{margin-left:auto;font-size:22px;font-weight:700;color:var(--navy)}
+</style>
+<section class="slide" data-t="Exit quiz">
+  <div class="ttl">Exit Ticket: Five Questions</div><span class="act quiz">Quiz</span>
+  <div class="body">
+    <div class="qnav" id="qnav"></div>
+    <div class="poll" id="exitPoll"></div>
+  </div>
+  <aside class="notes">Trainees answer on paper or with fingers, then reveal. Keep the score on the board. Anyone below 3 of 5: revisit with them during studio time.</aside>
+</section>
+
+<!-- 31 GA -->
+<section class="slide" data-t="Practice to GA">
+  <div class="ttl">From Practice to Your GA</div>
+  <div class="body">
+    <table class="t" style="font-size:20px">
+      <tr><th>You practised (FitZone Gym)</th><th>You build in GA1 (Excellent Restaurant)</th><th style="width:12%">Task</th></tr>
+      <tr><td>Header: logo <code>img</code> + <code>nav</code> links</td><td>Restaurant logo + Home / Login links</td><td>2.4, 3.1</td></tr>
+      <tr><td>Class timetable <code>table</code> with photos</td><td>Menu table: <span class="r">names, prices, images</span></td><td>2.4, 3.1</td></tr>
+      <tr><td>Offer: <code>h2</code> + <code>p</code></td><td>Offers / special dishes</td><td>2.4</td></tr>
+      <tr><td>Footer: contact + social <code>a</code> links</td><td>Contact, social links, <span class="r">accessibility link</span></td><td>2.4, 3.1</td></tr>
+      <tr><td>Join form + date picker + button</td><td>Login form: email, password, Login button, Forgot Password</td><td>2.4, 3.1</td></tr>
+      <tr><td>Link two pages, test drill</td><td>Home ↔ Login link, accessibility checklist, fix one</td><td>3.1, 3.2</td></tr>
+    </table>
+    <p style="font-size:20px;margin-top:14px">Build your GA pages <span class="r">yourself, from scratch</span>. Use the skills, not a copy of FitZone.</p>
+  </div>
+  <aside class="notes">Remind them of the authenticity declaration. Over the next two weeks: Week 1 site map, content flow, wireframes; Week 2 build, test, document.</aside>
+</section>
+
+<!-- 32 CLOSE -->
+<section class="slide sec" data-t="Next">
+  <img class="slogo" src="assets/logo-color.png" alt="International Technical Colleges">
+  <img class="sw" src="assets/swoosh-blue.png" alt="" aria-hidden="true">
+  <div class="tag">Your turn</div>
+  <h2>Open <span style="color:var(--blue)">Web Page Missions</span> and start Mission 1<small>Then rebuild each mission in VS Code</small></h2>
+  <a class="btn" style="position:absolute;left:40px;top:520px;text-decoration:none;display:inline-flex;align-items:center" href="https://claude.ai/artifact/8gVsfaF6wdaGTBFVoNfxpP" target="_blank" rel="noopener">Open Web Page Missions</a>
+  <aside class="notes">Share the Web Page Missions link with the class. Fast finishers: try each mission's Level up challenge.</aside>
+</section>
+
+</div></div>
+
+<div id="notes" aria-live="polite"></div>
+<div id="help"><kbd>→</kbd> <kbd>Space</kbd> next · <kbd>←</kbd> back<br><kbd>N</kbd> notes · <kbd>T</kbd> 5-min timer · <kbd>F</kbd> full screen<br><kbd>Home</kbd> first slide · <kbd>Esc</kbd> leave a code box</div>
+<nav id="bar" aria-label="Presenter controls">
+  <button id="prev" aria-label="Previous slide">◀</button>
+  <span id="count">1 / 1</span>
+  <button id="next" aria-label="Next slide">▶</button>
+  <div class="grow"><i id="prog"></i></div>
+  <button id="tBtn" class="hide-s">Timer 5:00</button><span id="timer"></span>
+  <button id="nBtn">Notes</button>
+  <button id="fBtn" class="hide-s">Full screen</button>
+  <button id="hBtn" aria-label="Keyboard help">?</button>
+</nav>
+
+<!-- live code starters -->
+<script type="text/plain" id="L-me-index.html"><!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>All About Me</title>
+</head>
+<body>
+  <h1>Hi, I'm Sara</h1>
+  <p>I am a software development trainee.</p>
+
+  <ul>
+    <li>Football</li>
+  </ul>
+</body>
+</html></script>
+<script type="text/plain" id="L-list-index.html"><h2>My favourite foods</h2>
+<ul>
+  <li>Kabsa</li>
+</ul>
+
+<h2>How to open my page</h2>
+<ol>
+  <li>Open the folder in VS Code</li>
+</ol></script>
+<script type="text/plain" id="L-table-index.html"><h2>Class timetable</h2>
+<table>
+  <tr>
+    <th>Class</th>
+    <th>Time</th>
+    <th>Photo</th>
+  </tr>
+  <tr>
+    <td>Yoga</td>
+    <td>7:00 am</td>
+    <td><img src="images/yoga.jpg" alt="Yoga class" width="70"></td>
+  </tr>
+  <tr>
+    <td>Boxing</td>
+    <td>6:00 pm</td>
+    <td><img src="images/boxing.jpg" alt="Boxing class" width="70"></td>
+  </tr>
+</table></script>
+<script type="text/plain" id="L-table-style.css">body { font-family: Arial, sans-serif; }
+
+table, th, td {
+  border: 1px solid #333;
+  border-collapse: collapse;
+  padding: 8px;
+}
+th {
+  background-color: #0077c0;
+  color: white;
+}</script>
+<script type="text/plain" id="L-form-join.html"><h1>Join FitZone</h1>
+<form>
+  <label for="email">Email</label>
+  <input type="email" id="email" required>
+
+  <label for="pass">Password</label>
+  <input type="password" id="pass" required>
+
+  <label for="start">Start date</label>
+  <input type="date" id="start">
+
+  <button type="submit">Join</button>
+</form></script>
+<script type="text/plain" id="L-form-style.css">body { font-family: Arial, sans-serif; }
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 300px;
+}
+input, button { font-size: 16px; padding: 8px; }
+button {
+  background-color: #0077c0;
+  color: white;
+  border: none;
+  margin-top: 8px;
+}</script>
+<script type="text/plain" id="L-link-index.html"><header>
+  <img src="images/logo.png" alt="FitZone Gym logo" width="50">
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="Join.html">Join</a>
+  </nav>
+</header>
+<h1>FitZone Gym</h1>
+<p>Train your way. Classes every day from 7 am.</p></script>
+<script type="text/plain" id="L-link-join.html"><header>
+  <img src="images/logo.png" alt="FitZone Gym logo" width="50">
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="join.html">Join</a>
+  </nav>
+</header>
+<h1>Join FitZone</h1>
+<p>You reached the join page. The link works!</p>
+<a href="index.html">Back to home</a></script>
+<script type="text/plain" id="L-link-style.css">body { font-family: Arial, sans-serif; margin: 0; }
+header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background-color: #001f5f;
+  padding: 8px 16px;
+}
+nav a { color: white; margin-right: 12px; }
+h1, p { margin: 12px 16px; }</script>
+
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const SVG = s => 'data:image/svg+xml,' + encodeURIComponent(s);
+const IMG = {
+  logo: SVG('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><circle cx="60" cy="60" r="58" fill="#e34f26"/><circle cx="60" cy="60" r="46" fill="#c13b17"/><rect x="34" y="55" width="52" height="10" rx="3" fill="#fff"/><rect x="22" y="40" width="12" height="40" rx="4" fill="#fff"/><rect x="86" y="40" width="12" height="40" rx="4" fill="#fff"/><rect x="12" y="48" width="10" height="24" rx="3" fill="#ffd2c2"/><rect x="98" y="48" width="10" height="24" rx="3" fill="#ffd2c2"/></svg>'),
+  yoga: SVG('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120"><rect width="160" height="120" fill="#bfe6dc"/><circle cx="128" cy="26" r="14" fill="#fff6c9"/><rect x="20" y="98" width="120" height="8" rx="4" fill="#2b8a6e"/><circle cx="80" cy="38" r="9" fill="#5b3a29"/><path d="M80 48 L80 74 M80 54 L56 40 M80 54 L104 40 M80 74 L60 98 M80 74 L100 98" stroke="#1f5f4c" stroke-width="7" stroke-linecap="round"/></svg>'),
+  boxing: SVG('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120"><rect width="160" height="120" fill="#ffd9cc"/><rect y="92" width="160" height="28" fill="#f4b8a3"/><path d="M56 34 q0-18 22-18 h14 q22 0 22 22 v22 q0 16-16 16 h-26 q-16 0-16-16z" fill="#d62f2f"/><path d="M56 52 q-14 0-14 12 q0 12 14 12" fill="#b22424"/><rect x="62" y="76" width="44" height="18" rx="3" fill="#fff"/></svg>'),
+  spin: SVG('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120"><rect width="160" height="120" fill="#cfe3f6"/><rect y="100" width="160" height="20" fill="#9cc2e6"/><circle cx="48" cy="84" r="18" fill="none" stroke="#1f232b" stroke-width="6"/><circle cx="116" cy="84" r="18" fill="none" stroke="#1f232b" stroke-width="6"/><path d="M48 84 L74 52 L104 52 L116 84 M74 52 L84 84 L48 84 M104 52 L110 40 M66 46 h18" stroke="#0077c0" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+};
+const FILEIMG = { 'images/logo.png': IMG.logo, 'images/yoga.jpg': IMG.yoga, 'images/boxing.jpg': IMG.boxing, 'images/spin.jpg': IMG.spin };
+$$('img[data-img]').forEach(i => i.src = IMG[i.dataset.img]);
+
+/* ---------- deck ---------- */
+const slides = $$('.slide'), stage = $('#stage'), view = $('#view');
+let cur = 0;
+slides.forEach((s, i) => {
+  if (!s.classList.contains('title') && !s.classList.contains('sec')) {
+    s.insertAdjacentHTML('beforeend', '<img class="logo" src="assets/logo-color.png" alt="International Technical Colleges"><div class="foot"></div><div class="pno">' + (i + 1) + '</div>');
+  }
+});
+function fit() {
+  const w = view.clientWidth, h = view.clientHeight;
+  stage.style.transform = 'translate(-50%,-50%) scale(' + Math.min(w / 1280, h / 720) + ')';
+}
+const ro = new ResizeObserver(fit); ro.observe(view);
+const steppers = {};
+function show(i, fromHash) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, k) => s.classList.toggle('on', k === cur));
+  $('#count').textContent = (cur + 1) + ' / ' + slides.length;
+  $('#prog').style.width = ((cur + 1) / slides.length * 100) + '%';
+  const n = $('aside.notes', slides[cur]);
+  $('#notes').innerHTML = '<b>Slide ' + (cur + 1) + ' · ' + esc(slides[cur].dataset.t) + '</b><br>' + (n ? n.innerHTML : 'No notes for this slide.');
+  if (!fromHash) { try { history.replaceState(null, '', '#s' + (cur + 1)); } catch (e) { location.hash = 's' + (cur + 1); } }
+}
+function next() { const st = steppers[cur]; if (st && st.fwd()) return; show(cur + 1); }
+function prev() { const st = steppers[cur]; if (st && st.back()) return; show(cur - 1); }
+$('#next').onclick = next; $('#prev').onclick = prev;
+const typing = () => { const a = document.activeElement; return a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !/checkbox|radio|range|color/.test(a.type)) || a.tagName === 'SELECT'); };
+function onKey(e) {
+  if (e.key === 'Escape' && typing()) { document.activeElement.blur(); return; }
+  if (typing() || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key;
+  if (k === 'ArrowRight' || k === 'PageDown' || (k === ' ' && !(document.activeElement && document.activeElement.tagName === 'BUTTON'))) { e.preventDefault(); next(); }
+  else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); prev(); }
+  else if (k === 'Home') show(0); else if (k === 'End') show(slides.length - 1);
+  else if (k === 'n' || k === 'N') toggleNotes();
+  else if (k === 't' || k === 'T') startTimer();
+  else if (k === 'f' || k === 'F') full();
+  else if (k === '?') $('#help').classList.toggle('on');
+}
+document.addEventListener('keydown', onKey);
+let tx = null;
+view.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+view.addEventListener('touchend', e => { if (tx === null || typing()) return; const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 60) (d < 0 ? next : prev)(); tx = null; });
+function toggleNotes() { $('#notes').classList.toggle('on'); setTimeout(fit, 0); }
+$('#nBtn').onclick = toggleNotes;
+$('#hBtn').onclick = () => $('#help').classList.toggle('on');
+function full() { try { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+$('#fBtn').onclick = full;
+let tEnd = 0, tInt = null;
+function startTimer() {
+  if (tInt) { clearInterval(tInt); tInt = null; $('#timer').textContent = ''; $('#tBtn').textContent = 'Timer 5:00'; return; }
+  tEnd = Date.now() + 300000; $('#tBtn').textContent = 'Stop';
+  const tick = () => { const s = Math.max(0, Math.round((tEnd - Date.now()) / 1000)); const t = $('#timer'); t.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); t.classList.toggle('up', s <= 30); if (!s) { clearInterval(tInt); tInt = null; t.textContent = "Time's up"; $('#tBtn').textContent = 'Timer 5:00'; } };
+  tick(); tInt = setInterval(tick, 1000);
+}
+$('#tBtn').onclick = startTimer;
+const idx = el => slides.indexOf(el.closest('.slide'));
+
+/* ---------- vocab ---------- */
+$$('#vocab button').forEach(b => b.onclick = () => b.classList.toggle('open'));
+
+/* ---------- hook switch ---------- */
+const hs = $('#hookSw'); hs.onclick = () => { const on = hs.getAttribute('aria-pressed') !== 'true'; hs.setAttribute('aria-pressed', String(on)); $('#hookStg').classList.toggle('on', on); };
+
+/* ---------- download steps (stepper) ---------- */
+const stepLis = $$('#steps li');
+const stepIdx = idx($('#steps'));
+const stepShown = () => stepLis.filter(l => l.classList.contains('shown')).length;
+steppers[stepIdx] = {
+  fwd() { const n = stepShown(); if (n < stepLis.length) { stepLis[n].classList.add('shown'); return true; } return false; },
+  back() { const n = stepShown(); if (n > 1) { stepLis[n - 1].classList.remove('shown'); return true; } return false; }
+};
+stepLis.forEach((l, i) => l.onclick = () => stepLis.forEach((x, j) => x.classList.toggle('shown', j <= i)));
+
+/* ---------- tour hotspots ---------- */
+const TOUR = [
+  [7.2, 34, 'Extensions', 'Add extra tools. Install <b>Live Server</b> here so your page refreshes every time you save.'],
+  [29, 19, 'Explorer', 'The files and folders in your project. Keep <b>index.html</b> and <b>style.css</b> in the same folder.'],
+  [52, 10, 'Tab', 'Each open file gets a tab. A <span class="r">white dot</span> means the file is <b>not saved yet</b>.'],
+  [80, 42, 'Editor', 'Where you type your code. VS Code colours tags blue, attributes yellow and text white.'],
+  [90, 97, 'Go Live', 'Click to open your page in the browser with Live Server.']
+];
+const vsw = $('#vsw');
+TOUR.forEach((t, i) => {
+  const b = document.createElement('button'); b.className = 'hot'; b.textContent = i + 1; b.style.left = t[0] + '%'; b.style.top = t[1] + '%'; b.setAttribute('aria-label', t[2]);
+  b.onclick = () => { b.classList.add('seen'); $('#tip').innerHTML = '<h3>' + (i + 1) + '. ' + t[2] + '</h3><p style="margin:0">' + t[3] + '</p>'; };
+  vsw.appendChild(b);
+});
+
+/* ---------- anatomy ---------- */
+const anB = $$('#anat button'), anC = $$('#parts .card');
+const hlA = p => { anB.forEach((b, i) => b.classList.toggle('hl', i === p)); anC.forEach((c, i) => c.classList.toggle('hl', i === p)); };
+anB.forEach((b, i) => { b.onclick = () => hlA(i); b.onmouseenter = () => hlA(i); });
+
+/* ---------- order puzzle ---------- */
+const PZ = ['<h1>', 'My Hobby', '</h1>', '<p>', 'I love football.', '</p>'];
+let pzPicked = [];
+function pzDraw() {
+  const order = PZ.map((t, i) => i).sort(() => Math.random() - .5);
+  $('#pile').innerHTML = order.map(i => '<button class="chip' + (PZ[i][0] === '<' ? '' : ' txt') + '" data-i="' + i + '">' + esc(PZ[i]) + '</button>').join('');
+  pzPicked = []; $('#slots').innerHTML = ''; $('#pzRes').textContent = ''; $('#pzRes').className = 'res';
+  $$('#pile .chip').forEach(c => c.onclick = () => { if (c.classList.contains('used')) return; c.classList.add('used'); pzPicked.push(+c.dataset.i); $('#slots').insertAdjacentHTML('beforeend', '<span class="chip' + (c.classList.contains('txt') ? ' txt' : '') + '">' + c.innerHTML + '</span>'); if (pzPicked.length === PZ.length) pzCheck(); });
+}
+function pzCheck() {
+  const r = $('#pzRes');
+  if (pzPicked.length < PZ.length) { r.textContent = 'Keep going: ' + (PZ.length - pzPicked.length) + ' cards left.'; r.className = 'res'; return; }
+  const ok = pzPicked.every((v, i) => v === i);
+  r.textContent = ok ? 'Correct! A heading element, then a paragraph element.' : 'Not quite. Each element needs: opening tag, content, closing tag.';
+  r.className = 'res ' + (ok ? 'ok' : 'no');
+}
+$('#pzCheck').onclick = pzCheck; $('#pzReset').onclick = pzDraw; pzDraw();
+
+/* ---------- skeleton ---------- */
+const SK = [
+  ['<!DOCTYPE html>', 'DOCTYPE', 'Tells the browser: this is a modern <span class="r">HTML5</span> page.'],
+  ['<html lang="en">', '&lt;html&gt;', 'Wraps the <span class="r">whole page</span>. <code>lang</code> helps screen readers pronounce words correctly.'],
+  ['<head>', '&lt;head&gt;', 'Information <span class="r">about</span> the page. Nothing in here is shown on the page.'],
+  ['  <meta charset="UTF-8">', 'meta charset', 'Lets the page show every letter and symbol, including Arabic.'],
+  ['  <title>All About Me</title>', '&lt;title&gt;', 'The text on the <span class="r">browser tab</span>.'],
+  ['</head>', 'Closing head', 'Every tag we open, we close.'],
+  ['<body>', '&lt;body&gt;', 'Everything the visitor <span class="r">sees</span> goes in here.'],
+  ["  <h1>Hi, I'm Sara</h1>", '&lt;h1&gt;', 'The main heading. Use <span class="r">only one</span> per page.'],
+  ['  <p>I am a trainee.</p>', '&lt;p&gt;', 'A paragraph of text.'],
+  ['</body>', 'Closing body', 'End of the visible part.'],
+  ['</html>', 'Closing html', 'End of the page.']
+];
+const linesEl = $('#lines'); let skCur = -1;
+linesEl.innerHTML = SK.map((l, i) => '<button data-i="' + i + '">' + esc(l[0]) + '</button>').join('');
+function skShow(i) { skCur = i; $$('#lines button').forEach((b, k) => b.classList.toggle('hl', k === i)); $('#expl').innerHTML = '<h3>' + SK[i][1] + '</h3>' + SK[i][2]; }
+$$('#lines button').forEach(b => b.onclick = () => skShow(+b.dataset.i));
+steppers[idx(linesEl)] = { fwd() { if (skCur < SK.length - 1) { skShow(skCur + 1); return true; } return false; }, back() { if (skCur > 0) { skShow(skCur - 1); return true; } return false; } };
+
+/* ---------- polls ---------- */
+const POLLS = {
+  bug: ['What is wrong with this code?', ['Nothing, it works fine', 'The heading should be <h2>', 'The closing </h1> has no slash, and <p> is never closed', 'You cannot write "coding" in HTML'], 2, 'Closing tags need a slash: </h1>. And every <p> needs a </p>.'],
+  prop: ['Which line makes the page background light blue?', ['color: lightblue;', 'background-color: lightblue;', 'background: color lightblue', 'font-color: lightblue;'], 1, 'background-color changes what is behind. color only changes the text. Don\'t forget the colon and semicolon.']
+};
+function renderPoll(el, q, onAnswer) {
+  const L = 'ABCD';
+  el.innerHTML = '<p class="q">' + esc(q[0]) + '</p>' + q[1].map((o, i) => '<button class="opt" data-o="' + i + '"><b>' + L[i] + '</b><span class="mono" style="font-family:' + (/[<:;]/.test(o) ? '' : 'Lato,sans-serif') + '">' + esc(o) + '</span></button>').join('') +
+    '<div style="display:flex;gap:12px;align-items:center"><button class="btn sm reveal">Reveal answer</button><span class="why" aria-live="polite"></span></div>';
+  const why = $('.why', el);
+  const mark = (pick) => { $$('.opt', el).forEach((b, i) => { b.classList.toggle('right', i === q[2]); b.classList.toggle('wrong', pick !== undefined && i === pick && pick !== q[2]); }); why.textContent = q[3]; why.classList.add('show'); };
+  $$('.opt', el).forEach((b, i) => b.onclick = () => { mark(i); onAnswer && onAnswer(i === q[2]); });
+  $('.reveal', el).onclick = () => mark();
+}
+$$('[data-poll]').forEach(el => renderPoll(el, POLLS[el.dataset.poll]));
+
+/* ---------- exit quiz ---------- */
+const EXIT = [
+  ['Which tag makes the main heading?', ['<p>', '<h1>', '<head>', '<header>'], 1, '<h1> is the main heading. <head> holds information about the page and is not shown.'],
+  ['Which line connects style.css to the page?', ['<a href="style.css">', '<css src="style.css">', '<link rel="stylesheet" href="style.css">', '<style.css>'], 2, '<link> goes inside <head>.'],
+  ['What does alt do on an <img>?', ['Makes it bigger', 'Describes it for people who cannot see it', 'Adds a border', 'Links it to another page'], 1, 'Screen readers speak the alt text. Your GA accessibility checklist tests for it.'],
+  ['Which input shows a pop-up calendar?', ['<input type="calendar">', '<input type="time">', '<input type="day">', '<input type="date">'], 3, 'type="date" is the date picker.'],
+  ['The link to login.html shows "file not found". The file is called Login.html. Why?', ['Capital letters must match exactly', 'Links only work online', 'You need a <button>', 'HTML cannot link pages'], 0, 'login.html and Login.html are different names.']
+];
+const exitRes = {}; let exitCur = 0;
+function exitDraw() {
+  $('#qnav').innerHTML = EXIT.map((q, i) => '<button class="' + (i === exitCur ? 'cur ' : '') + (exitRes[i] ? 'ok' : '') + '" data-i="' + i + '" aria-label="Question ' + (i + 1) + '">' + (i + 1) + '</button>').join('') + '<span class="tally">Class score: ' + Object.values(exitRes).filter(Boolean).length + ' / ' + EXIT.length + '</span>';
+  $$('#qnav button').forEach(b => b.onclick = () => { exitCur = +b.dataset.i; exitDraw(); });
+  renderPoll($('#exitPoll'), EXIT[exitCur], ok => { if (exitRes[exitCur] === undefined) exitRes[exitCur] = ok; exitDraw2(); });
+}
+function exitDraw2() { $('#qnav .tally').textContent = 'Class score: ' + Object.values(exitRes).filter(Boolean).length + ' / ' + EXIT.length; $$('#qnav button[data-i]').forEach(b => b.classList.toggle('ok', !!exitRes[+b.dataset.i])); }
+exitDraw();
+steppers[idx($('#exitPoll'))] = { fwd() { if (exitCur < EXIT.length - 1) { exitCur++; exitDraw(); return true; } return false; }, back() { if (exitCur > 0) { exitCur--; exitDraw(); return true; } return false; } };
+
+/* ---------- colour mixer ---------- */
+function hexRgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function lum(c) { const a = c.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * a[0] + .7152 * a[1] + .0722 * a[2]; }
+function ratio(a, b) { const x = lum(hexRgb(a)), y = lum(hexRgb(b)); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
+function mix() {
+  const bg = $('#mBg').value, ink = $('#mInk').value, acc = $('#mAcc').value, font = $('#mFont').value, al = $('#mAlign').value, rad = $('#mRad').value;
+  const pg = $('#mPage'); pg.style.background = bg; pg.style.color = ink; pg.style.fontFamily = font;
+  const h = $('h1', pg); h.style.color = acc; h.style.textAlign = al;
+  const ul = $('#mList'); ul.style.background = '#ffffff'; ul.style.color = '#222'; ul.style.borderRadius = rad + 'px'; ul.style.padding = '12px 32px';
+  const r = ratio(bg, ink);
+  $('#mRatio').textContent = r.toFixed(1) + ' : 1';
+  const v = $('#mVerdict'); v.textContent = r >= 4.5 ? 'Easy to read' : 'Too faint (needs 4.5 : 1)'; v.style.color = r >= 4.5 ? 'var(--ok)' : 'var(--bad)'; v.style.fontWeight = 700;
+  const P = (p, val) => '  <span class="p" style="color:#7cc4ff">' + p + '</span>: <span style="color:#a5e075">' + esc(val) + '</span>;';
+  $('#mixCss').innerHTML = '<span style="color:#ffd479">body</span> {\n' + P('background-color', bg) + '\n' + P('color', ink) + '\n' + P('font-family', font) + '\n}\n<span style="color:#ffd479">h1</span> {\n' + P('color', acc) + '\n' + P('text-align', al) + '\n}\n<span style="color:#ffd479">ul</span> {\n' + P('border-radius', rad + 'px') + '\n}';
+}
+['mBg', 'mInk', 'mAcc', 'mFont', 'mAlign', 'mRad'].forEach(id => $('#' + id).addEventListener('input', mix)); mix();
+
+/* ---------- zones ---------- */
+$$('#wf button').forEach(b => b.onclick = () => { const z = b.dataset.z; $$('#wf button').forEach(x => x.classList.toggle('hl', x === b)); $$('#zCode .z').forEach(x => x.classList.toggle('hl', x.dataset.z === z)); });
+
+/* ---------- broken image ---------- */
+let broken = false;
+function brk() {
+  $('#brk').innerHTML = broken ? '<img alt="FitZone Gym logo" style="font-size:20px;border:1px dashed #999;padding:20px">' : '<img src="' + IMG.logo + '" alt="FitZone Gym logo" width="160">';
+  $('#brkBtn').textContent = broken ? 'Fix the file name' : 'Rename file to logo2.png';
+  $('#brkMsg').innerHTML = broken ? 'The file is missing, so the browser shows the <b>alt text</b> instead. A screen reader would read it aloud.' : 'The file name in <code>src</code> matches, so the logo shows.';
+}
+$('#brkBtn').onclick = () => { broken = !broken; brk(); }; brk();
+
+/* ---------- match ---------- */
+const MT = [['<header>', 'Top zone with the logo and menu'], ['<a href>', 'A clickable link to another page'], ['<img alt>', 'A picture with words for screen readers'], ['<td>', 'One data cell in a table'], ['<input type="date">', 'A pop-up calendar to pick a day'], ['<footer>', 'Bottom zone with contact and social links']];
+let mSel = null, mDone = 0;
+function mDraw() {
+  const jo = MT.map((m, i) => i).sort(() => Math.random() - .5);
+  $('#mTags').innerHTML = MT.map((m, i) => '<button class="tagb" data-i="' + i + '">' + esc(m[0]) + '</button>').join('');
+  $('#mJobs').innerHTML = jo.map(i => '<button data-i="' + i + '">' + esc(MT[i][1]) + '</button>').join('');
+  mDone = 0; mSel = null; $('#mScore').textContent = '0 of 6';
+  $$('#mTags button').forEach(b => b.onclick = () => { if (b.classList.contains('done')) return; $$('#mTags button').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); mSel = b; });
+  $$('#mJobs button').forEach(b => b.onclick = () => {
+    if (!mSel || b.classList.contains('done')) return;
+    if (b.dataset.i === mSel.dataset.i) { b.classList.add('done'); mSel.classList.add('done'); mSel.classList.remove('sel'); mSel = null; mDone++; $('#mScore').textContent = mDone === 6 ? 'All 6 matched!' : mDone + ' of 6'; }
+    else { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
+  });
+}
+mDraw();
+
+
+/* ---------- lists ---------- */
+const LITEMS = ['Football', 'Coding', 'Kabsa'];
+function lsDraw(t) {
+  $('#lsUl').setAttribute('aria-pressed', String(t === 'ul')); $('#lsOl').setAttribute('aria-pressed', String(t === 'ol'));
+  $('#lsCode').innerHTML = '<span class="tg">&lt;' + t + '&gt;</span>\n' + LITEMS.map(x => '  <span class="tg">&lt;li&gt;</span>' + x + '<span class="tg">&lt;/li&gt;</span>').join('\n') + '\n<span class="tg">&lt;/' + t + '&gt;</span>';
+  $('#lsOut').innerHTML = '<' + t + '>' + LITEMS.map(x => '<li>' + x + '</li>').join('') + '</' + t + '>';
+}
+$('#lsUl').onclick = () => lsDraw('ul'); $('#lsOl').onclick = () => lsDraw('ol'); lsDraw('ul');
+
+/* ---------- table anatomy ---------- */
+const TROWS = [['th', 'Class', 'Time', 'Price'], ['td', 'Yoga', '7:00 am', '30 SAR'], ['td', 'Boxing', '6:00 pm', '45 SAR']];
+$('#tCode').innerHTML = '<span class="k" data-k="table"><span class="tg">&lt;table&gt;</span></span>\n' + TROWS.map(r => '  <span class="k" data-k="tr"><span class="tg">&lt;tr&gt;</span></span>\n' + r.slice(1).map(c => '    <span class="k" data-k="' + r[0] + '"><span class="tg">&lt;' + r[0] + '&gt;</span>' + c + '<span class="tg">&lt;/' + r[0] + '&gt;</span></span>').join('\n') + '\n  <span class="k" data-k="tr"><span class="tg">&lt;/tr&gt;</span></span>').join('\n') + '\n<span class="k" data-k="table"><span class="tg">&lt;/table&gt;</span></span>';
+const TEXP = { table: '<b>&lt;table&gt;</b> wraps the <span class="r">whole table</span>. Everything goes inside it.', tr: '<b>&lt;tr&gt;</b> = <span class="r">table row</span>. One &lt;tr&gt; for every line across (one row shown).', th: '<b>&lt;th&gt;</b> = <span class="r">table heading</span> cell. Bold, used in the top row.', td: '<b>&lt;td&gt;</b> = <span class="r">table data</span> cell. One box of normal data.' };
+$$('#tParts button').forEach(b => b.onclick = () => {
+  const k = b.dataset.p;
+  $$('#tParts button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  $$('#tCode .k').forEach(x => x.classList.toggle('hl', x.dataset.k === k));
+  const v = $('#tView');
+  [v, ...$$('tr, th, td', v)].forEach(x => x.classList.remove('hl'));
+  if (k === 'table') v.classList.add('hl'); else if (k === 'tr') $$('td', v.rows[1]).forEach(x => x.classList.add('hl')); else $$(k, v).forEach(x => x.classList.add('hl'));
+  $('#tExp').innerHTML = TEXP[k];
+});
+
+/* ---------- live editors ---------- */
+const LIVES = { me: ['index.html'], list: ['index.html'], table: ['index.html', 'style.css'], form: ['join.html', 'style.css'], link: ['index.html', 'join.html', 'style.css'] };
+const T = id => (document.getElementById('L-' + id) || { textContent: '' }).textContent.replace(/^\n/, '');
+function notFound(f) { return '<body style="font-family:Arial,sans-serif;padding:20px"><h2 style="color:#c00">404: file not found</h2><p>There is no file called <code>' + esc(f) + '</code> in this folder. Check the spelling and capital letters.</p></body>'; }
+$$('[data-live]').forEach(el => {
+  const key = el.dataset.live, names = LIVES[key], files = {};
+  names.forEach(n => files[n] = T(key + '-' + n));
+  let curF = names[0], page = names[0];
+  el.innerHTML = '<div class="ed"><div class="tabs" role="tablist">' + names.map(n => '<button role="tab" data-f="' + n + '">' + n + '</button>').join('') + '<span class="sp"></span><button class="rs">Reset</button></div><textarea spellcheck="false" aria-label="Code editor"></textarea></div><div class="pv"><div class="addr"><span></span></div><div class="toast"></div><iframe title="Preview"></iframe></div>';
+  const ta = $('textarea', el), fr = $('iframe', el), addr = $('.addr span', el), toast = $('.toast', el);
+  const say = m => { toast.textContent = m; toast.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => toast.classList.remove('on'), 3500); };
+  function compose(f) {
+    if (files[f] === undefined) return notFound(f);
+    let h = files[f];
+    const css = files['style.css'];
+    if (css !== undefined) h = '<style>' + css.replace(/<\/style/gi, '') + '</style>' + h;
+    return h.replace(/(<img\b[^>]*?\ssrc\s*=\s*["'])([^"']*)(["'])/gi, (m, a, s, b) => a + (FILEIMG[s] || s) + b);
+  }
+  function render() { addr.textContent = 'fitzone/' + page; fr.srcdoc = compose(page); }
+  function open(f) { curF = f; ta.value = files[f]; $$('.tabs button[data-f]', el).forEach(b => b.setAttribute('aria-selected', String(b.dataset.f === f))); if (f.endsWith('.html')) page = f; render(); }
+  $$('.tabs button[data-f]', el).forEach(b => b.onclick = () => open(b.dataset.f));
+  $('.rs', el).onclick = () => { names.forEach(n => files[n] = T(key + '-' + n)); page = names[0]; open(names[0]); };
+  let tm; ta.addEventListener('input', () => { files[curF] = ta.value; clearTimeout(tm); tm = setTimeout(render, 250); });
+  ta.addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); ta.setRangeText('  ', ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); } });
+  fr.addEventListener('load', () => {
+    let d; try { d = fr.contentDocument; } catch (e) { return; } if (!d) return;
+    d.addEventListener('click', e => {
+      const a = e.target.closest && e.target.closest('a'); if (!a) return; e.preventDefault();
+      const h = a.getAttribute('href') || '';
+      if (/^https?:/.test(h)) { say('Outside link: opens ' + h + ' in a real browser.'); return; }
+      page = h;
+      if (files[h] !== undefined) { open(h); say('Link worked: opened ' + h); } else { addr.textContent = 'fitzone/' + h; fr.srcdoc = notFound(h); say('Broken link: no file called ' + h); }
+    });
+    d.addEventListener('keydown', e => { const t = e.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return; onKey(e); });
+    d.addEventListener('submit', e => { e.preventDefault(); say('Submit event! The form is valid and would now be sent to a server.'); });
+  });
+  open(names[0]);
+});
+
+/* ---------- start ---------- */
+const fromHash = () => { const m = location.hash.match(/^#s(\d+)$/); return m ? +m[1] - 1 : 0; };
+window.addEventListener('hashchange', () => show(fromHash(), true));
+show(fromHash(), true); fit();
+}
+</script>
+</body>
+</html>
